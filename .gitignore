@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.pytest_cache/
+dist/
+build/
+
+# Copyrighted source papers; kept locally for source checking, never published.
+papers/
+reference/*.md
