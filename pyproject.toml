@@ -6,10 +6,11 @@ build-backend = "setuptools.build_meta"
 name = "vatkit"
 version = "0.1.0"
 description = "Recorder-signed, verifiable evidence of Python function calls."
+readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["cryptography>=39"]
+dependencies = ["cryptography>=50.0.0"]
 
 [dependency-groups]
 dev = ["pytest>=7.4"]

@@ -56,6 +56,13 @@ vocabulary belongs in layers above it.
 (p. 25). Recording and local verification need no network; notarization and transparency
 happen afterwards.
 
+**Authenticate records with post-quantum signatures.** The local recorder signs each
+execution statement with ML-DSA-87. The verifier obtains the recorder's public key, its
+role, and the permitted signature algorithm from its own trust bundle. SHA-256 digests
+bind the artifact bytes to the signed statement. The exported bytes remain readable, so
+confidentiality depends on how the evidence is stored and shared.
+[NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final).
+
 ## How the Protocol Maps onto vatkit
 
 **Recording.** An execution reaches vatkit in one of three ways: vatkit calls a Python

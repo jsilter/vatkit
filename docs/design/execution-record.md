@@ -44,14 +44,14 @@ A node is a DSSE v1.0.2 JSON envelope:
 {
   "payloadType": "application/vnd.in-toto+json",
   "payload": "<base64 of the canonical Statement bytes>",
-  "signatures": [{"keyid": "<recorder key id>", "sig": "<base64 Ed25519 signature>"}]
+  "signatures": [{"keyid": "<recorder key id>", "sig": "<base64 ML-DSA-87 signature>"}]
 }
 ```
 
 - `payloadType` is `application/vnd.in-toto+json`, as the in-toto envelope spec requires. The
   predicate-specific form (`application/vnd.in-toto.<predicate>+json`) is reserved for
   predicates whose specification lives in the in-toto repository.
-- The signature is Ed25519 over `PAE("application/vnd.in-toto+json", payload_bytes)`, as vatkit
+- The signature is ML-DSA-87 over `PAE("application/vnd.in-toto+json", payload_bytes)`, as vatkit
   already computes it.
 - `keyid` is the SHA-256 thumbprint of the raw public key. DSSE treats `keyid` as an
   unauthenticated hint; vatkit uses it only to select a key from the verifier's trust
@@ -290,7 +290,7 @@ In this order, following the DSSE protocol:
 2. Require `payloadType == "application/vnd.in-toto+json"`.
 3. Decode `payload` (standard or URL-safe base64) to bytes.
 4. For each signature, use `keyid` only to select candidate keys from the verifier's trust
-   configuration; verify Ed25519 over `PAE(payloadType, payload bytes)`.
+   configuration; verify ML-DSA-87 over `PAE(payloadType, payload bytes)`.
 5. Parse the same payload bytes that were verified; never re-extract them from the envelope.
 6. Require canonical bytes, `_type == https://in-toto.io/Statement/v1`, and the vatkit
    `predicateType`. Validate the Statement and predicate strictly.

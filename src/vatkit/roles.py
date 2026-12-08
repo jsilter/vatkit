@@ -7,8 +7,9 @@ from binascii import Error as Base64Error
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
+from typing import Literal
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA87PrivateKey, MLDSA87PublicKey
 
 from ._model import Record, ValidationError, record, spec
 from .canon import canonical_bytes, parse_json
@@ -30,7 +31,11 @@ class LocalSigner:
     """A software-rooted private key assigned to one signing role."""
 
     role: Role
-    key: Ed25519PrivateKey
+    key: MLDSA87PrivateKey
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.key, MLDSA87PrivateKey):
+            raise TypeError("expected an ML-DSA-87 private key")
 
     @classmethod
     def generate(cls, role: Role = Role.RECORDER) -> "LocalSigner":
@@ -41,11 +46,11 @@ class LocalSigner:
         return thumbprint(self.key.public_key())
 
     def sign(self, payload: bytes) -> str:
-        """Return a base64 Ed25519 signature over the supplied bytes."""
+        """Return a base64 ML-DSA-87 signature over the supplied bytes."""
         return base64.b64encode(self.key.sign(payload)).decode()
 
 
-def signer_for(key: LocalSigner | Ed25519PrivateKey, role: Role) -> LocalSigner:
+def signer_for(key: LocalSigner | MLDSA87PrivateKey, role: Role) -> LocalSigner:
     """Accept a raw key or enforce an explicit signer's role."""
     signer = key if isinstance(key, LocalSigner) else LocalSigner(role, key)
     if signer.role != role:
@@ -58,19 +63,20 @@ class TrustEntry(Record):
     keyid: str = spec(pattern=DIGEST)
     role: Role
     public_key: str
+    algorithm: Literal["ML-DSA-87"]
 
     def validate(self) -> None:
         try:
             key = public_from_b64(self.public_key)
         except (ValueError, Base64Error) as exc:
-            raise ValidationError("public key is not a base64 Ed25519 key") from exc
+            raise ValidationError("public key is not a base64 ML-DSA-87 key") from exc
         if self.keyid != thumbprint(key):
             raise ValidationError("key id does not match public key")
 
     @classmethod
     def from_signer(cls, signer: LocalSigner) -> "TrustEntry":
         """Export only the public part of a signer."""
-        return cls(keyid=signer.keyid, role=signer.role,
+        return cls(keyid=signer.keyid, role=signer.role, algorithm="ML-DSA-87",
                    public_key=public_b64(signer.key.public_key()))
 
 
@@ -88,7 +94,7 @@ class TrustBundle(Record):
     def of(cls, *signers: LocalSigner) -> "TrustBundle":
         return cls(entries=[TrustEntry.from_signer(signer) for signer in signers])
 
-    def resolve(self, keyid: str, role: Role) -> Ed25519PublicKey:
+    def resolve(self, keyid: str, role: Role) -> MLDSA87PublicKey:
         """Resolve exactly the listed key in its role."""
         for entry in self.entries:
             if entry.role == role and entry.keyid == keyid:

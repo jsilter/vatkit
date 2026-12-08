@@ -35,8 +35,10 @@ def test_real_signature_and_blob_verification_round_trip(tmp_path):
 def test_wrong_key_and_signature_mutation_are_bad_signatures():
     signer, node = signed_node()
     assert verify_node(node, trust(LocalSigner.generate())).outcome is NodeOutcome.BAD_SIGNATURE
+    signature = bytearray(base64.b64decode(node.signatures[0].sig))
+    signature[0] ^= 1
     changed = node.replace(signatures=[NodeSignature(keyid=signer.keyid,
-                                                     sig=base64.b64encode(b"x" * 64).decode())])
+                                                     sig=base64.b64encode(signature).decode())])
     assert verify_node(changed, trust(signer)).outcome is NodeOutcome.BAD_SIGNATURE
 
 
