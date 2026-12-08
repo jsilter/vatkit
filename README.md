@@ -1,5 +1,7 @@
 # vatkit
 
+**vatkit is alpha-level software.** The record format is evolving, and session-level verification is planned.
+
 vatkit is a Python library for recording a function call and verifying its result offline.
 It implements the execution-recording part of the protocol proposed in RAND’s
 [*Verifiable Audit Trails for AI-Enabled Biological Design Tools*](https://www.rand.org/pubs/perspectives/PEA4613-1.html).
